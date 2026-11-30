@@ -1,7 +1,7 @@
-# Reference for `data-handling-nipoppy-fmriprep`
+# Reference for `data-handling-fmriprep-dry-run`
 
 Fetched from the gated dataset by `../../../harness/fetch_reference.py --task
-data-handling-nipoppy-fmriprep`; nothing here is committed.
+data-handling-fmriprep-dry-run`; nothing here is committed.
 
 | file | what it is |
 |---|---|

@@ -209,11 +209,11 @@
       "per_subject": true,
       "reference_revision": "6adaf9cecacd"
     },
-    "data-handling-nipoppy-fmriprep": {
-      "pack_dir": "graders/data-handling-nipoppy-fmriprep",
-      "scorer": "graders/data-handling-nipoppy-fmriprep/score_dataset_state.py",
+    "data-handling-fmriprep-dry-run": {
+      "pack_dir": "graders/data-handling-fmriprep-dry-run",
+      "scorer": "graders/data-handling-fmriprep-dry-run/score_dataset_state.py",
       "pred_flag": "--study",
-      "submission_output_path": "submissions/{task_id}/nipoppy_dataset",
+      "submission_output_path": "submissions/{task_id}",
       "detail_kind": "dataset_state",
       "ref_dir": "data_handling_gt/data-handling-nipoppy-fmriprep",
       "reference_files": [
