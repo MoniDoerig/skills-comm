@@ -1312,7 +1312,7 @@
             ],
             "tool_note": "Context: healthy adult, block-design motor task, fMRIPrep-preprocessed BOLD in template space. Any first-level GLM package is a reasonable choice. Tool names are non-binding suggestions.",
             "notes": "[note] Template-space task: the maps stay on the grid of the supplied BOLD. Maps are graded on their pattern against a consensus of independent GLM packages, because smoothing, HRF and noise model move the scale and smoothness of a z map far more than where the activation lies. [calibration] Each subject takes about 17 minutes for all four packages of the panel on 4 CPUs; a single GLM takes a few minutes.",
-            "dataset_fetch_reference": "Staged by the harness from the gated dataset (input/functional-task-glm/<case>/func/). Cases are ds000114 1.0.2 ses-test fingerfootlips runs as preprocessed by fMRIPrep 21.0.2 (OpenNeuroDerivatives), the BOLD and brain mask in MNI152NLin2009cAsym res-2 with the header's free-text fields cleared, its sidecar and confounds as published, and the dataset's events file.",
+            "dataset_fetch_reference": "Staged by the harness from the gated dataset (input/functional-task-glm/<case>/func/). Controls are ds000114 1.0.2 ses-test fingerfootlips runs as preprocessed by fMRIPrep 21.0.2 (OpenNeuroDerivatives), the BOLD and brain mask in MNI152NLin2009cAsym res-2 with the header's free-text fields cleared, its sidecar and confounds as published, and the dataset's events file.",
             "expected_files_detail": "z_finger.nii.gz, z_foot.nii.gz, z_lips.nii.gz, z_finger_vs_others.nii.gz, z_foot_vs_others.nii.gz and z_lips_vs_others.nii.gz on the grid of the supplied BOLD"
           }
         }

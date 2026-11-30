@@ -5,7 +5,7 @@
     "submission_output_path": "submissions/{task_id}/output.nii.gz",
     "reference_repo": "neurodeskorg/skills-comm-ground-truth",
     "reference_repo_type": "dataset",
-    "reference_revision": "c6cd8751da26",
+    "reference_revision": "d61c4b7bd070",
     "submission_path": "submissions/{task_id}/{subject}/output.nii.gz",
     "cases_file": "cases.json",
     "run_report_path": "submissions/{task_id}/{subject}/report.json",
@@ -257,7 +257,7 @@
         "roi_mask.nii.gz"
       ],
       "per_subject": true,
-      "reference_revision": "c6cd8751da26"
+      "reference_revision": "d61c4b7bd070"
     }
   }
 }
