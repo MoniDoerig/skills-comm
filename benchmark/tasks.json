@@ -210,9 +210,9 @@
           "title": "fMRIPrep processing of a full BIDS dataset prepared with Nipoppy",
           "description": "Set up a Nipoppy study from OpenNeuro ds003653 and configure fMRIPrep 24.1.1 so it would run on every participant-session, without executing it.",
           "grading": "automated",
-          "prompt_version": 2,
+          "prompt_version": 3,
           "prompt": {
-            "goal": "Prepare fMRIPrep 24.1.1 processing, with default parameters, for every participant and\nevery session of the BIDS dataset `ds003653` from OpenNeuro (version tag `1.0.0`), but do\nnot run fMRIPrep. Then show which participant-sessions it would run on and the exact\ncommand it would run for one of them. A FreeSurfer licence file is at `~/.license`.",
+            "goal": "Prepare anatomical fMRIPrep 24.1.1 processing for every participant and every session of\nthe BIDS dataset `ds003653` from OpenNeuro (version tag `1.0.0`). Set it up so that it keeps\ntrack of which participant-sessions are expected, which of them are available in BIDS, and\nwhich have been processed, and can later run only the ones still missing. Use an existing\ntool for this rather than custom scripts. Do not run fMRIPrep yet. Then show which\nparticipant-sessions it would run on and the exact command it would run for one of them. A\nFreeSurfer licence file is at `~/.license`.",
             "dataset": {
               "source": "openneuro",
               "id": "ds003653",
