@@ -129,17 +129,6 @@ def pairs_from_tsv(path):
     return out
 
 
-def load_config(study):
-    """global_config.json, which ships as JSONC and must survive its comments."""
-    p = study / "global_config.json"
-    if not p.is_file():
-        return None
-    try:
-        return json.loads(re.sub(r"(?m)^\s*//.*$", "", p.read_text()))
-    except json.JSONDecodeError:
-        return None
-
-
 def find_study(submission, notes):
     """The study root, which may be the submitted directory or one inside it."""
     if (submission / "global_config.json").is_file():
@@ -288,7 +277,6 @@ def score(study_dir, pack_dir):
                              "would fail the rerun gates on this machine")
 
     want = expected_pairs(pack)
-    cfg = load_config(submitted)
     installed = bool(list((submitted / "pipelines" / "processing").glob("*/config.json")))
 
     # Work on a copy: re-running writes logs, and a grader must not alter what it grades.
@@ -326,7 +314,10 @@ def score(study_dir, pack_dir):
     if invented:
         notes.append(f"selected pairs absent from the dataset: {invented[:5]}")
     gates = {
-        "study_initialised": (submitted / "manifest.tsv").is_file() and cfg is not None,
+        # Existence only: whether nipoppy can read the config is what the two rerun gates
+        # test, with nipoppy's own parser, which accepts more than strict JSON does.
+        "study_initialised": ((submitted / "manifest.tsv").is_file()
+                              and (submitted / "global_config.json").is_file()),
         "pipeline_installed": installed,
         "rerun_selection": sel_rc == 0 and bool(selected),
         "rerun_simulate": sim_rc == 0,
