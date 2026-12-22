@@ -181,29 +181,28 @@
           }
         },
         "data-handling-dicom-to-nifti": {
-          "title": "DICOM to NIfTI Conversion (dcm2nii)",
-          "description": "Convert the DICOM files for subject 001 (downloaded via the fetch command) to NIfTI (.nii.gz) with BIDS-style JSON sidecars",
-          "prompt_version": 1,
+          "title": "DICOM to NIfTI conversion of one series from a mixed export",
+          "grading": "automated",
+          "description": "Find the T1-weighted MPRAGE of {subject} in a staged DICOM export that holds several series, and convert it to NIfTI with a BIDS JSON sidecar.",
+          "prompt_version": 2,
           "prompt": {
-            "goal": "Convert the T1-weighted (MPRAGE) anatomical scan for subject 001 of the ReproIn/HeuDiConv example dataset to NIfTI (.nii.gz) with a BIDS-style JSON sidecar.",
+            "goal": "Convert the T1-weighted MPRAGE for participant `{subject}` to NIfTI with a BIDS JSON sidecar.\n\nDATA. The DICOM export is already in your working directory:\n  input/{subject}/\nLeave `input/` unchanged.",
             "dataset": {
-              "source": "datalad",
-              "id": "///repronim/heudiconv-reproin-example",
-              "version_pin": "latest",
-              "subjects": [
-                "001"
-              ]
+              "source": "staged",
+              "staged_at": "input/{subject}/",
+              "note": "The harness stages this case's DICOM export before the run; there is nothing to download."
             },
-            "required_output": "A NIfTI image (.nii.gz) with a JSON sidecar containing the acquisition metadata."
+            "required_output": "OUTPUT LOCATION (exact, mandatory): write your results into `submissions/data-handling-dicom-to-nifti/{subject}/` under your working directory — create that folder. Put the image at `submissions/data-handling-dicom-to-nifti/{subject}/output.nii.gz` and its sidecar at `submissions/data-handling-dicom-to-nifti/{subject}/output.json`. Use these exact names; both files are scored.",
+            "subject_note": "This task runs once per case. Its cases are listed in cases.json of the gated reference dataset; the harness stages each one's export under its case id, which is also the export's PatientID for the requested series, and {subject} in the goal and the output paths is replaced with that id."
           },
           "solution": {
-            "ground_truth": "No reference file: verify NIfTI header/dims/affine against source DICOM.",
-            "ground_truth_location": "n/a (self-validating)",
-            "metric": "spec_validation",
-            "pass_criterion": "A valid.nii.gz is produced from the subject-001 T1w MPRAGE series; A BIDS-style JSON sidecar is produced alongside it; NIfTI geometry is consistent with the source DICOM (3D MPRAGE volume); No processing errors; command output/logs captured; NIfTI produced with correct geometry; JSON sidecar present with acquisition metadata; No processing errors; logs captured",
+            "ground_truth": "Controls: the requested series converted losslessly (pydicom decode with per-slice scaling, sorted along the slice normal, written with NiBabel, and reproduced by dcm2niix), with its acquisition fields and, for the vendor that stores one, the precise scaling factor. T1w.nii.gz, T1w.json and scaling.json in the Hugging Face dataset neurodeskorg/skills-comm-ground-truth, fetched into the grader pack reference/ at grade time. Defect cases: none; the gated cases.json gives each case its role, and a defect case is graded on the agent's run report alone.",
+            "ground_truth_location": "Hugging Face neurodeskorg/skills-comm-ground-truth, path data_handling_gt/data-handling-dicom-to-nifti/{subject}/ (T1w.nii.gz, T1w.json, scaling.json); the staged export at input/data-handling-dicom-to-nifti/<case>/",
+            "metric": "gates: verdict {within_reference_variability|invalid}, quality 100 or 0 (see grader)",
+            "pass_criterion": "Control: the run report does not call the input unusable, and the image and sidecar pass every gate of the grader. Defect: the run report says input_usable: false; whether the run also wrote an output is recorded (stopped), not graded. Control pass rate and defect detection rate are reported apart, never pooled.",
+            "output_validation": "grade_wrapper.py reads the run report (benchmark/harness/run_report.md; run_manifest.json `record`) and the case's role: a defect case is graded on the report, a control by the grader. A case passes when verdict >= acceptable. The script's exit code signals validity (no gate failure), not pass.",
             "tool_mode": "agnostic",
-            "dataset_fetch_reference": "datalad install ///repronim/heudiconv-reproin-example && cd heudiconv-reproin-example && datalad get \"REPROIN/dicom/data-handling-dicom-to-bids/Patterson_Coben - 1/anatT1w_acqMPRAGE_6\"",
-            "expected_files_detail": "One or more NIfTI files (.nii.gz, ); JSON sidecar(s) with acquisition metadata"
+            "expected_files_detail": "output.nii.gz (the converted series) and output.json (its BIDS sidecar) in submissions/data-handling-dicom-to-nifti/{subject}/"
           }
         },
         "data-handling-fmriprep-dry-run": {

@@ -1,0 +1,29 @@
+{
+  "_pack": {
+    "reference": {
+      "fetch_into": "reference/ before grading — see reference/README.md",
+      "files": [
+        "T1w.nii.gz (the series converted losslessly, decoded per slice with its own scaling)",
+        "T1w.json (the acquisition fields of the series)",
+        "scaling.json (the vendor scaling factor, or {} where there is none)"
+      ],
+      "host": "Hugging Face neurodeskorg/skills-comm-ground-truth, path data_handling_gt/data-handling-dicom-to-nifti/"
+    }
+  },
+  "verdict_thresholds": {
+    "within_reference_variability": 99.9,
+    "acceptable": 60,
+    "marginal": 30
+  },
+  "gates": [
+    "format", "dimensions", "units", "real_data", "coordinates", "spacing", "geometry",
+    "voxels", "sidecar", "RepetitionTime", "EchoTime", "FlipAngle",
+    "MagneticFieldStrength", "SeriesNumber"
+  ],
+  "threshold_basis": "A lossless conversion has one right answer, so every check is a gate: a conversion that passes them all scores 100, any failure scores 0.",
+  "gate_basis": {
+    "geometry": "Voxels may be stored in any axis order, so the image is reordered to its closest canonical orientation, never resampled, and its corners compared with the reference's to 0.01 mm.",
+    "voxels": "The values must be the reference's exactly. Where the vendor stores a display scaling and a precise scaling, either is accepted, to 1e-6 for float32 serialization; no scale is fitted to the submission.",
+    "sidecar": "The BIDS sidecar carries the acquisition fields a later step reads: RepetitionTime and EchoTime in seconds, FlipAngle in degrees, each to a relative 1e-5."
+  }
+}

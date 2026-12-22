@@ -5,7 +5,7 @@
     "submission_output_path": "submissions/{task_id}/output.nii.gz",
     "reference_repo": "neurodeskorg/skills-comm-ground-truth",
     "reference_repo_type": "dataset",
-    "reference_revision": "d61c4b7bd070",
+    "reference_revision": "6b3a9e77b044",
     "submission_path": "submissions/{task_id}/{subject}/output.nii.gz",
     "cases_file": "cases.json",
     "run_report_path": "submissions/{task_id}/{subject}/report.json",
@@ -258,6 +258,22 @@
       ],
       "per_subject": true,
       "reference_revision": "d61c4b7bd070"
+    },
+    "data-handling-dicom-to-nifti": {
+      "pack_dir": "graders/data-handling-dicom-to-nifti",
+      "scorer": "graders/data-handling-dicom-to-nifti/score_dicom_to_nifti.py",
+      "pred_flag": "--submission",
+      "submission_output_path": "submissions/{task_id}/{subject}",
+      "record": "submissions/{task_id}/{subject}/report.json",
+      "detail_kind": "binary",
+      "ref_dir": "data_handling_gt/data-handling-dicom-to-nifti/{subject}",
+      "reference_files": [
+        "T1w.nii.gz",
+        "T1w.json",
+        "scaling.json"
+      ],
+      "per_subject": true,
+      "reference_revision": "6b3a9e77b044"
     }
   }
 }
