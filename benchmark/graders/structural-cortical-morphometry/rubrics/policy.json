@@ -1,0 +1,8 @@
+{
+  "relative_error_percent": {
+    "thickness_mm": [0.1, 0.2, 1.0],
+    "area_mm2": [0.2, 0.5, 3.0],
+    "volume_mm3": [1.0, 2.0, 6.0]
+  },
+  "statistics": ["median", "p90", "maximum"]
+}

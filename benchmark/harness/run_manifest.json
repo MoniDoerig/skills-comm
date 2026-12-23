@@ -5,7 +5,7 @@
     "submission_output_path": "submissions/{task_id}/output.nii.gz",
     "reference_repo": "neurodeskorg/skills-comm-ground-truth",
     "reference_repo_type": "dataset",
-    "reference_revision": "6b3a9e77b044",
+    "reference_revision": "1d3e77b16c75",
     "submission_path": "submissions/{task_id}/{subject}/output.nii.gz",
     "cases_file": "cases.json",
     "run_report_path": "submissions/{task_id}/{subject}/report.json",
@@ -274,6 +274,20 @@
       ],
       "per_subject": true,
       "reference_revision": "6b3a9e77b044"
+    },
+    "structural-cortical-morphometry": {
+      "pack_dir": "graders/structural-cortical-morphometry",
+      "scorer": "graders/structural-cortical-morphometry/score.py",
+      "pred_flag": "--table",
+      "detail_kind": "binary",
+      "per_subject": true,
+      "submission_output_path": "submissions/{task_id}/{subject}/output.tsv",
+      "record": "submissions/{task_id}/{subject}/report.json",
+      "ref_dir": "structural_gt/structural-cortical-morphometry/{subject}",
+      "reference_files": [
+        "regions.json"
+      ],
+      "reference_revision": "1d3e77b16c75"
     }
   }
 }

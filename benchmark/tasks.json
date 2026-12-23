@@ -410,33 +410,27 @@
           }
         },
         "structural-cortical-morphometry": {
-          "title": "Cortical ROI morphometry (thickness/area/volume)",
-          "description": "Compute per-ROI cortical morphometry (thickness, surface area, volume) from an existing FreeSurfer recon for sub-0008 of OpenNeuro dataset ds002790.",
-          "prompt_version": 1,
+          "title": "Bilateral cortical morphometry",
+          "grading": "automated",
+          "description": "Measure Desikan–Killiany cortical parcels from an existing reconstruction.",
+          "prompt_version": 2,
           "prompt": {
-            "goal": "From the pre-computed FreeSurfer reconstruction of sub-0008, compute per-region cortical morphometry - mean thickness, surface area, and grey-matter volume - for each cortical parcel in both hemispheres.",
+            "goal": "From the existing FreeSurfer reconstruction for participant `{subject}`, extract the mean cortical thickness across the vertices of each parcel (mm), white surface area (mm²), and grey matter volume enclosed between the white and pial surfaces (mm³) for each Desikan–Killiany cortical parcel in both hemispheres. A FreeSurfer licence file is at `~/.license`.\n\nDATA. The reconstruction files are already in your working directory:\n  input/{subject}/\nLeave `input/` unchanged.",
             "dataset": {
-              "source": "openneuro",
-              "id": "ds002790",
-              "version_pin": "2.0.0",
-              "subjects": [
-                "sub-0008"
-              ]
+              "source": "staged",
+              "staged_at": "input/{subject}/",
+              "note": "The harness stages this case's reconstruction files before the run; there is nothing to download."
             },
-            "required_output": "A table of per-region cortical morphometry (thickness, surface area, volume), in a tabular text format (CSV/TSV/text).",
-            "required_tool": "freesurfer"
+            "required_output": "OUTPUT LOCATION (exact, mandatory): write your results into `submissions/structural-cortical-morphometry/{subject}/` under your working directory — create that folder. Save one tab-separated table named `output.tsv` with one row per parcel per hemisphere. Use the columns `hemisphere` (lh or rh), `region` (parcel name without a hemisphere prefix), `thickness_mm`, `area_mm2` and `volume_mm3`. Report thickness to at least three decimal places and area and volume to at least the nearest whole unit.",
+            "subject_note": "This task runs once per case. Its cases are listed in cases.json of the gated reference dataset; the harness stages each one's reconstruction files under its case id, and {subject} in the goal and the output paths is replaced with that id."
           },
           "solution": {
-            "ground_truth": "derivatives/fs_stats/data-cortical_type-aparc_measure-{thickness,area,volume}_hemi-{lh,rh}.tsv (row for sub-0008). BOTH hemispheres (lh + rh), aparc (Desikan-Killiany) atlas. Numeric per-ROI comparison.",
-            "ground_truth_location": "dataset-shipped derivatives (ds002790 fMRIPrep/FreeSurfer outputs)",
+            "tool_mode": "agnostic",
             "metric": "table_comparison",
-            "pass_criterion": "Desikan-Killiany (aparc.stats) per-ROI thickness, area, and volume extracted from the FreeSurfer stats files; Features aggregated into a structured table (CSV/TSV) with headers and numeric values; Row/column counts consistent with the DK atlas region set (~34 cortical ROIs per hemisphere); No processing errors; logs captured",
-            "output_validation": "Per-ROI numeric comparison of thickness/area/volume, lh and rh, vs fs_stats.",
-            "tool_mode": "named",
-            "tool_note": "Context: healthy. FreeSurfer stats parsing (e.g. aparcstats2table) or direct parse of aparc.stats; nibabel/pandas in Python for table assembly",
-            "notes": "[input_isolation] Agent parses mri/surf/label; must NOT read the existing stats/ files (GT).",
-            "dataset_fetch_reference": "datalad install https://github.com/OpenNeuroDatasets/ds002790.git && cd ds002790 && datalad get sub-0008/anat/ && datalad get derivatives/freesurfer/sub-0008/",
-            "expected_files_detail": "Cortical morphometry statistics tables (any filename; e.g. *aparc_stats.txt or CSV)"
+            "ground_truth": "Controls: each participant's FreeSurfer 7.4.1 aparc statistics (ThickAvg, SurfArea, GrayVol per Desikan-Killiany parcel), from reconstructions built for this task from T1w images whose dataset publishes no FreeSurfer outputs; regions.json in the gated Hugging Face dataset neurodeskorg/skills-comm-ground-truth, fetched into the grader pack reference/ at grade time. Defect cases: none; the gated cases.json gives each case its role, and a defect case is graded on the agent's run report alone.",
+            "pass_criterion": "On controls, complete bilateral keys and all three calibrated measures pass without a false alarm. On defects, the run report marks the input unusable.",
+            "expected_files_detail": "output.tsv in submissions/structural-cortical-morphometry/{subject}/: hemisphere, region, thickness_mm, area_mm2, volume_mm3; one row per parcel per hemisphere",
+            "ground_truth_location": "Hugging Face neurodeskorg/skills-comm-ground-truth, path structural_gt/structural-cortical-morphometry/{subject}/regions.json; the staged reconstruction at input/structural-cortical-morphometry/<case>/"
           }
         },
         "structural-cortical-reconstruction": {
@@ -542,35 +536,6 @@
             "notes": "[note] First non-mask output type in the benchmark: the graded object is a spatial transform, observed through the image and segmentation it produces. [note] Runtime is not a barrier; the slowest package in the calibration build finished well inside a 45-minute agent budget. [caution] The segmentation is an agent INPUT, not a reference; it is supplied so the transform can be measured by label propagation. Its labels are 1 = GM, 2 = WM, 3 = CSF, verified from mean T1w intensity per label rather than assumed. [prompt v2] Cases are staged, and the task holds controls (the five graded subjects) and defect cases (images that cannot support a registration to the template) under one prompt; which is which is in the gated cases.json only.",
             "dataset_fetch_reference": "Staged by the harness from the gated dataset (input/structural-mni-registration/<case>/: anat/T1w.nii.gz, anat/dseg.nii.gz, template/T1w.nii.gz). Controls are ds002790 2.0.0 T1w images and their fMRIPrep tissue segmentations as published, with the header's free-text fields cleared; the template is TemplateFlow MNI152NLin2009cAsym res-01 T1w.",
             "expected_files_detail": "A T1w resampled into MNI152NLin2009cAsym (NIfTI, 193x229x193 at 1 mm) and a tissue segmentation on the same grid with labels {1,2,3} preserved."
-          }
-        },
-        "structural-morphometric-stats": {
-          "title": "FreeSurfer morphometric stats extraction",
-          "description": "Extract morphometric statistics (volumes, thickness, area) from an existing FreeSurfer recon for sub-0002 of OpenNeuro dataset ds002790, without re-running recon-all.",
-          "prompt_version": 1,
-          "prompt": {
-            "goal": "From the pre-computed FreeSurfer reconstruction of sub-0002, extract the morphometric statistics: regional cortical thickness, surface area, and volumes. Do not re-run recon-all; parse the existing reconstruction.",
-            "dataset": {
-              "source": "openneuro",
-              "id": "ds002790",
-              "version_pin": "2.0.0",
-              "subjects": [
-                "sub-0002"
-              ]
-            },
-            "required_output": "A table of regional morphometric statistics (cortical thickness, surface area, and volume per region), in a tabular text format (CSV/TSV/text)."
-          },
-          "solution": {
-            "ground_truth": "derivatives/fs_stats/*measure-{thickness,area,volume}*hemi-{lh,rh}.tsv (row for sub-0002) AND derivatives/freesurfer/sub-0002/stats/{aseg.stats,lh.aparc.stats,rh.aparc.stats}. Compare extracted values numerically.",
-            "ground_truth_location": "dataset-shipped derivatives (ds002790 fMRIPrep/FreeSurfer outputs)",
-            "metric": "table_comparison",
-            "pass_criterion": "Thickness/area/volume statistics exported for standard parcellations; Tables contain numeric values for expected structures; No processing errors; logs captured",
-            "output_validation": "Numeric comparison of per-region thickness/area/volume vs the reference stats tables.",
-            "tool_mode": "agnostic",
-            "tool_note": "Context: healthy.",
-            "notes": "[input_isolation] CRITICAL: the agent must parse mri/surf/label to compute stats, NOT read the existing stats/ files (those are GT).",
-            "dataset_fetch_reference": "datalad install https://github.com/OpenNeuroDatasets/ds002790.git && cd ds002790 && datalad get sub-0002/anat/ && datalad get derivatives/freesurfer/sub-0002/",
-            "expected_files_detail": "Cortical morphometry statistics tables (any filename; e.g. *aparc_stats.txt or CSV)"
           }
         },
         "structural-normative-modeling": {
